@@ -38,6 +38,8 @@ React (Vite) web app, Node.js + Express API in TypeScript, MongoDB, and a Python
 
 Proposal stage. Code will be added here as it is written.
 
+- `website/`: first design of the landing page. Static HTML, CSS and JavaScript; open `website/index.html` in a browser.
+
 ## Data and ethics
 
 Testing will use simulated (synthetic) chat messages and shop data, labelled as such, plus a public dataset. No real customer messages are collected.

@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashSync</title>
+<meta name="description" content="CashSync reads customer chats in Romanised Nepali or English, fills in each order and updates stock when you approve.">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="topline">
+    <a class="mark" href="#top" aria-label="CashSync home">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1a1a1a"/><path d="M7 10.5h9.5a3.5 3.5 0 0 1 0 7H11" fill="none" stroke="#ff6b4a" stroke-width="3" stroke-linecap="round"/><circle cx="8.5" cy="17.5" r="1.9" fill="#ff6b4a"/></svg>
+      CashSync
+    </a>
+    <a class="tlink" href="#how">How it works</a>
+  </div>
+
+  <div class="hero-body grid" id="top">
+    <div class="hero-copy">
+      <h1 class="lines">
+        <span class="line"><span data-line style="--i:0">Customer chats</span></span>
+        <span class="line"><span data-line style="--i:1">become orders</span></span>
+      </h1>
+      <p class="lead" data-rise style="--i:0">CashSync reads customer chats in Romanised Nepali or English, fills in each order and updates stock when you approve.</p>
+      <div class="hero-actions" data-rise style="--i:1">
+        <a class="button" href="#join">Join the pilot</a>
+        <a class="tlink" href="#try">Try a message</a>
+      </div>
+      <dl class="hero-facts" data-rise style="--i:2">
+        <div><dt>Built for</dt><dd>Clothing</dd></div>
+        <div><dt>Reads</dt><dd>Nepali + English</dd></div>
+        <div><dt>Payment</dt><dd>COD + wallets</dd></div>
+      </dl>
+    </div>
+
+    <div class="stage" aria-label="Example: a customer message and the order CashSync filled in">
+      <div class="win" data-ui id="hero-order">
+        <div class="win-head"><strong>New message</strong><span>Messenger · 2:14 pm</span></div>
+        <div class="chat seq">
+          <div class="who" style="--d:0"><span class="avatar">SG</span>Sita Gurung</div>
+          <p class="bubble" style="--d:150">dai yo maroon kurta set ko M size 2 ta chahiyo, Baneshwor ma pathaidinu na. COD hai. 9812345670</p>
+        </div>
+        <div class="order">
+          <div class="order-title seq"><b style="--d:600">Order #1043, read by CashSync</b><span class="pill warn" style="--d:1500">1 to check</span></div>
+          <dl class="fields seq">
+            <dt style="--d:700">Product</dt><dd style="--d:700">Kurta set, maroon</dd>
+            <dt style="--d:820">Size</dt><dd style="--d:820">M</dd>
+            <dt style="--d:940">Quantity</dt><dd style="--d:940" class="num">2 × Rs 2,450</dd>
+            <dt style="--d:1060">Deliver to</dt><dd style="--d:1060">Baneshwor, Kathmandu <span class="check">Ask for a landmark</span></dd>
+            <dt style="--d:1180">Payment</dt><dd style="--d:1180">Cash on delivery</dd>
+            <dt style="--d:1300">Phone</dt><dd style="--d:1300" class="num">981 234 5670</dd>
+          </dl>
+        </div>
+        <div class="order-foot">
+          <div><div class="total num" id="hero-total">Rs 5,000</div><div class="result-line" id="hero-status">Includes Rs 100 delivery</div></div>
+          <div style="display:flex;gap:8px"><button class="ui-btn" type="button">Edit</button><button class="ui-btn primary" type="button" id="hero-approve">Approve</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="how section wrap" id="how" aria-labelledby="how-h">
+  <div class="grid">
+    <div class="how-col">
+      <h2 id="how-h" data-reveal>How an order moves</h2>
+
+      <div class="exchange">
+        <p data-reveal>First, a customer’s message comes in.<span class="sub" style="display:block">Paste it from your Page’s inbox, or upload a whole chat file.</span></p>
+        <div class="call" data-reveal style="--i:1">
+          <label class="sr-only" for="paste1">Pasted customer message</label>
+          <textarea class="paste" id="paste1" rows="3" readonly data-ui>bro yo kalo hoodie L size euta, Chabahil ma deliver garnu. esewa ma pay garchu</textarea>
+        </div>
+        <div class="response" data-reveal style="--i:2">
+          <div class="win" data-ui>
+            <div class="order">
+              <div class="order-title"><b>Order #1044</b><span class="pill ok">All read</span></div>
+              <dl class="fields">
+                <dt>Product</dt><dd>Hoodie, black</dd>
+                <dt>Size</dt><dd>L</dd>
+                <dt>Quantity</dt><dd class="num">1 × Rs 1,850</dd>
+                <dt>Deliver to</dt><dd>Chabahil, Kathmandu</dd>
+                <dt>Payment</dt><dd>eSewa, before dispatch</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="exchange">
+        <p data-reveal>Then you approve it, or it approves itself.<span class="sub" style="display:block">Nothing in your stock changes until an order is approved.</span></p>
+        <div class="call" data-reveal style="--i:1">
+          <div class="call-row" data-ui>
+            <span class="meta"><b>#1043</b> Sita Gurung · Kurta set M × 2</span>
+            <div class="call-btns"><button class="ui-btn" type="button">Edit</button><button class="ui-btn primary" type="button" aria-pressed="true">Approved</button></div>
+          </div>
+        </div>
+        <div class="response" data-reveal style="--i:2">
+          <div class="win" data-ui>
+            <div class="win-head"><strong>Stock · Kurta set, maroon</strong><span>Updated 2:16 pm</span></div>
+            <table class="ui">
+              <thead><tr><th>Size</th><th class="r">Before</th><th class="r">Sold</th><th class="r">Left</th></tr></thead>
+              <tbody>
+                <tr><td>S</td><td class="r">6</td><td class="r">0</td><td class="r">6</td></tr>
+                <tr class="hl"><td>M</td><td class="r">14</td><td class="r">2</td><td class="r"><b>12</b></td></tr>
+                <tr><td>L</td><td class="r">9</td><td class="r">0</td><td class="r">9</td></tr>
+                <tr><td>XL</td><td class="r">3</td><td class="r">0</td><td class="r">3 <span class="pill warn">Low</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="exchange final">
+        <p data-reveal>Then you tap how it ended.<span class="sub" style="display:block">Delivered, returned or paid. The day adds itself up.</span></p>
+        <div class="call" data-reveal style="--i:1">
+          <div class="call-row" data-ui>
+            <span class="meta"><b>#1043</b> Sita Gurung · Rs 5,000 COD</span>
+            <div class="call-btns" role="group" aria-label="Order outcome" id="outcome">
+              <button class="ui-btn" type="button" aria-pressed="true">Delivered</button>
+              <button class="ui-btn" type="button" aria-pressed="false">Returned</button>
+              <button class="ui-btn" type="button" aria-pressed="true">Paid</button>
+            </div>
+          </div>
+        </div>
+        <div class="response" data-reveal style="--i:2">
+          <div class="win" data-ui>
+            <div class="win-head"><strong>Today, 19 October</strong><span>6 orders</span></div>
+            <div class="table-scroll">
+            <table class="ui">
+              <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Status</th><th class="r">Amount</th></tr></thead>
+              <tbody>
+                <tr class="hl"><td class="num">#1043</td><td>Sita Gurung</td><td>Kurta set M × 2</td><td><span class="pill ok">Paid</span></td><td class="r">5,000</td></tr>
+                <tr><td class="num">#1044</td><td>Bibek KC</td><td>Hoodie L</td><td><span class="pill">Dispatched</span></td><td class="r">1,950</td></tr>
+                <tr><td class="num">#1045</td><td>Anisha Rai</td><td>Linen shirt M × 2</td><td><span class="pill ok">Paid</span></td><td class="r">3,400</td></tr>
+                <tr><td class="num">#1046</td><td>Prakash Thapa</td><td>Denim jacket XL</td><td><span class="pill bad">Returned</span></td><td class="r">0</td></tr>
+                <tr><td class="num">#1047</td><td>Manisha Shrestha</td><td>Shawl, grey</td><td><span class="pill ok">Paid</span></td><td class="r">3,050</td></tr>
+                <tr><td class="num">#1048</td><td>Rohit Magar</td><td>Hoodie M × 2</td><td><span class="pill warn">Waiting</span></td><td class="r">3,850</td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="4">Collected today (Rs)</td><td class="r">11,450</td></tr></tfoot>
+            </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside class="how-aside" aria-label="About these examples">
+      <p data-reveal>Every order on this page is sample data written for the demo.</p>
+      <p data-reveal style="--i:1">Delivery is Rs 100 inside the valley and Rs 150 outside it.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="try section wrap" id="try" aria-labelledby="try-h">
+  <h2 id="try-h" data-reveal>Type a customer message <span>the way your customers write it</span></h2>
+  <div class="typeline" data-ui data-reveal style="--i:1">
+    <label class="sr-only" for="msg">Customer message</label>
+    <input id="msg" type="text" value="duita kalo hoodie L, Pokhara, COD" autocomplete="off" spellcheck="false">
+  </div>
+  <div class="try-body grid">
+    <div class="answer" data-reveal style="--i:2">
+      <div class="win" data-ui id="answer" aria-live="polite">
+        <div class="order">
+          <div class="order-title"><b>Order, read by CashSync</b><span class="pill warn">1 to check</span></div>
+          <dl class="fields">
+            <dt>Product</dt><dd>Hoodie, black</dd>
+            <dt>Size</dt><dd>L</dd>
+            <dt>Quantity</dt><dd class="num">2 × Rs 1,850</dd>
+            <dt>Deliver to</dt><dd>Pokhara</dd>
+            <dt>Payment</dt><dd>Cash on delivery</dd>
+            <dt>Phone</dt><dd><span class="check">Ask the customer</span></dd>
+          </dl>
+        </div>
+        <div class="order-foot"><span class="total num">Rs 3,850</span><span class="result-line">Includes Rs 150 delivery</span></div>
+      </div>
+    </div>
+    <div class="reading" data-reveal style="--i:3">
+      <h3>How it read your words</h3>
+      <div class="tokens" id="tokens"><span class="tok hit">duita<small>quantity 2</small></span><span class="tok hit">kalo<small>colour black</small></span><span class="tok hit">hoodie<small>product</small></span><span class="tok hit">L<small>size</small></span><span class="tok hit">Pokhara<small>place</small></span><span class="tok hit">COD<small>payment</small></span></div>
+    </div>
+  </div>
+  <div class="examples" data-reveal style="--i:4">
+    <span>Or try</span>
+    <button type="button" data-ex="euta seto linen shirt M chahiyo, Jhamsikhel, esewa garchu">euta seto linen shirt M chahiyo, Jhamsikhel…</button>
+    <button type="button" data-ex="maroon kurta set S 3 ta Bhaktapur pathaidinu, 9845012345">maroon kurta set S 3 ta Bhaktapur…</button>
+    <button type="button" data-ex="denim jacket XL ko price kati ho? Kalanki ma COD milcha?">denim jacket XL ko price kati ho?</button>
+  </div>
+</section>
+
+<section class="money section wrap" id="money" aria-labelledby="money-h">
+  <div class="money-head grid">
+    <h2 id="money-h" data-reveal>See where the money goes</h2>
+    <p data-reveal style="--i:1">Every order, delivery charge, ad boost and return is added up, so you see what you kept and what cost you money.</p>
+  </div>
+
+  <div class="dash" data-reveal style="--i:2" id="dash">
+    <nav class="dash-side" data-ui aria-label="Dashboard (example)">
+      <div class="dash-shop"><span class="m">KT</span><div><b>Kathmandu Threads</b><span>Owner</span></div></div>
+      <a class="nav-i" href="#money">Today</a>
+      <a class="nav-i" href="#money">Orders <small>6 new</small></a>
+      <a class="nav-i" href="#money">Stock</a>
+      <a class="nav-i" href="#money">Customers</a>
+      <a class="nav-i on" href="#money" aria-current="page">Cash flow</a>
+      <div class="nav-g">Tools</div>
+      <a class="nav-i" href="#money">Festival offers</a>
+      <a class="nav-i" href="#money">Chat inbox</a>
+      <a class="nav-i" href="#money">Staff</a>
+    </nav>
+    <div class="dash-main">
+      <div class="dash-title" data-ui>
+        <div>
+          <div class="dash-h">Cash flow</div>
+          <p id="d-sum">You kept <b>Rs 1,47,500</b> of Rs 4,12,500 in sales, 1–19 October.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Period">
+          <button type="button" aria-pressed="true" data-period="oct">1–19 Oct</button>
+          <button type="button" aria-pressed="false" data-period="sep">1–19 Sep</button>
+        </div>
+      </div>
+
+      <div class="kpis" data-ui id="d-kpis">
+        <div class="kpi lead"><div class="kpi-l">Profit</div><div class="kpi-v" data-k="profit">Rs 1,47,500</div><div class="kpi-d" data-d="profit"><span class="good">+Rs 23,900</span> vs 1–19 Sep</div></div>
+        <div class="kpi"><div class="kpi-l">Money in</div><div class="kpi-v" data-k="sales">Rs 4,12,500</div><div class="kpi-d" data-d="sales"><span class="good">+12.0%</span> vs 1–19 Sep</div></div>
+        <div class="kpi"><div class="kpi-l">Money out</div><div class="kpi-v" data-k="out">Rs 2,65,000</div><div class="kpi-d" data-d="out">+8.3% vs 1–19 Sep</div></div>
+        <div class="kpi"><div class="kpi-l">Kept from each Rs 100</div><div class="kpi-v" data-k="margin">Rs 35.8</div><div class="kpi-d" data-d="margin"><span class="good">+2.2</span> vs 1–19 Sep</div></div>
+      </div>
+
+      <div class="dash-row">
+        <div class="card flow" data-ui id="d-flow">
+          <div class="card-h"><b>Where the sales money went</b><span id="d-orders">312 orders</span></div>
+          <svg id="flow-svg" role="img" aria-label="Sales split into stock cost, ads, delivery, returns, packaging and profit"></svg>
+        </div>
+        <div class="card" data-ui>
+          <div class="card-h"><b>Profit by product</b><span>after all costs</span></div>
+          <ol class="plist" id="d-products"></ol>
+        </div>
+      </div>
+
+      <div class="dash-row">
+        <div class="card daily" data-ui id="d-daily">
+          <div class="card-h"><b>Money in and out, by day</b><span>Rs, in above the line, out below</span></div>
+          <svg id="daily-svg" role="img" aria-label="Daily money in and money out"></svg>
+          <div class="daily-tip" id="daily-tip"></div>
+          <div class="dsum" id="d-dsum"></div>
+        </div>
+        <div class="side-stack">
+          <div class="card" data-ui>
+            <div class="card-h"><b>Lost to returns</b><span id="d-retcost">Rs 9,850</span></div>
+            <div id="d-returns"></div>
+            <p class="tip" id="d-tip"></p>
+          </div>
+          <div class="card" data-ui>
+            <div class="card-h"><b>Tihar offer advice</b><span>from stock and sales</span></div>
+            <div class="offer-row"><span>Hoodie, black</span><b>10% off</b><small>42 in stock and selling slowly. You still keep Rs 590 on each.</small></div>
+            <div class="offer-row"><span>Kurta set, maroon</span><b>No offer</b><small>Selling fast at full price. Only 3 left in XL.</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="money-notes grid">
+    <p data-reveal><b>Profit after every cost</b>Stock cost, delivery, ads, packaging and returns come off each sale, not just the price you paid for the clothes.</p>
+    <p data-reveal style="--i:1"><b>Returns, priced</b>Each return is counted with its two-way delivery, so you can see which customers and which sizes cost you most.</p>
+    <p data-reveal style="--i:2"><b>Offers that still pay</b>Before a festival, CashSync suggests which products can take a discount and which should stay at full price.</p>
+  </div>
+</section>
+
+<section class="features section wrap" id="alerts" aria-labelledby="feat-h">
+  <h2 id="feat-h" data-reveal>What it keeps an eye on</h2>
+  <div class="cells">
+    <article class="cell" data-reveal>
+      <div class="cell-text"><h3>Sizes before they run out</h3><p>Each approved order takes its size out of stock, and the size that will run out first is shown before it does.</p></div>
+      <div class="dock"><div class="win" data-ui><div class="mini">
+        <div class="mini-row"><span class="name">Kurta set, maroon · XL</span><span class="pill warn">3 left</span></div><div class="bar"><i style="width:15%"></i></div>
+        <div class="mini-row"><span class="name">Hoodie, black · M</span><span class="meta num">5 left</span></div><div class="bar ink"><i style="width:25%"></i></div>
+        <div class="mini-row"><span class="name">Linen shirt, white · L</span><span class="meta num">11 left</span></div><div class="bar ink"><i style="width:55%"></i></div>
+        <div class="mini-row"><span class="name">Denim jacket · M</span><span class="meta num">16 left</span></div><div class="bar ink"><i style="width:80%"></i></div>
+      </div></div></div>
+    </article>
+    <article class="cell" data-reveal style="--i:1">
+      <div class="cell-text"><h3>Customers who went quiet</h3><p>Regulars who have not ordered for a while are listed with what they bought last, so you know whom to message.</p></div>
+      <div class="dock"><div class="win" data-ui>
+        <div class="win-head"><strong>No order in 60 days</strong><span class="num">4 customers</span></div>
+        <table class="ui"><tbody>
+          <tr><td>Anjali Tamang</td><td>Kurta set</td><td class="r">74 days</td></tr>
+          <tr><td>Suman Basnet</td><td>Hoodie × 2</td><td class="r">68 days</td></tr>
+          <tr><td>Nisha Karki</td><td>Shawl</td><td class="r">63 days</td></tr>
+          <tr><td>Ramesh Lama</td><td>Linen shirt</td><td class="r">61 days</td></tr>
+        </tbody></table>
+      </div></div>
+    </article>
+    <article class="cell" data-reveal style="--i:2">
+      <div class="cell-text"><h3>COD orders worth a call</h3><p>A cash-on-delivery order from a number with past returns is marked before you send the parcel out.</p></div>
+      <div class="dock"><div class="win" data-ui><div class="order">
+        <div class="order-title"><b>#1049 · Denim jacket L</b><span class="pill bad">Call first</span></div>
+        <p class="result-line">This number returned <b>2 of its last 3</b> COD parcels. Rs 3,350 at stake.</p>
+        <div style="display:flex;gap:8px"><button class="ui-btn primary" type="button">Call customer</button><button class="ui-btn" type="button">Ask for advance</button></div>
+      </div></div></div>
+    </article>
+    <article class="cell" data-reveal style="--i:3">
+      <div class="cell-text"><h3>Approval you can trust</h3><p>Switch on auto-approval and only orders read with full confidence, from customers who have ordered before, go straight through.</p></div>
+      <div class="dock"><div class="win" data-ui><div class="mini">
+        <div class="mini-row"><span class="name">Auto-approve confident orders</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Auto-approve confident orders" id="auto-sw"></button></div>
+        <div class="mini-row"><span class="meta">Repeat customers only</span><span class="meta">On</span></div>
+        <div class="mini-row"><span class="meta">Every field read</span><span class="meta">Required</span></div>
+        <div class="mini-row"><span class="meta" id="auto-note">9 of 18 orders approved themselves today</span></div>
+      </div></div></div>
+    </article>
+    <article class="cell" data-reveal style="--i:4">
+      <div class="cell-text"><h3>Delivery and cash, tracked</h3><p>Tap delivered, returned or paid on each parcel. What is still out with the courier stays in one list.</p></div>
+      <div class="dock"><div class="win" data-ui>
+        <div class="win-head"><strong>With the courier</strong><span class="num">3 parcels</span></div>
+        <table class="ui"><tbody>
+          <tr><td class="num">#1044</td><td>Chabahil</td><td><span class="pill">Out today</span></td></tr>
+          <tr><td class="num">#1048</td><td>Kalanki</td><td><span class="pill warn">2nd day</span></td></tr>
+          <tr><td class="num">#1039</td><td>Pokhara</td><td><span class="pill">In transit</span></td></tr>
+        </tbody></table>
+      </div></div>
+    </article>
+    <article class="cell" data-reveal style="--i:5">
+      <div class="cell-text"><h3>Paste or upload old chats</h3><p>Paste one message, or upload an exported chat file and CashSync reads every order in it. Messenger and Telegram links are being built.</p></div>
+      <div class="dock"><div class="win" data-ui><div class="mini">
+        <div class="drop"><b>chat-export-october.txt</b>212 messages · 17 orders found</div>
+        <div class="mini-row"><span class="meta">Read</span><span class="meta num">17 of 17</span></div><div class="bar"><i style="width:100%"></i></div>
+      </div></div></div>
+    </article>
+  </div>
+</section>
+
+<section class="faq section wrap" id="questions" aria-labelledby="faq-h">
+  <div class="grid">
+    <div class="faq-list" role="tablist" aria-orientation="vertical" aria-labelledby="faq-h">
+      <h2 id="faq-h" data-reveal>Common questions</h2>
+    </div>
+    <div class="faq-pane" aria-live="polite">
+      <p class="answer-q" id="pane-q"></p>
+      <p class="answer-text" id="pane-a"></p>
+    </div>
+  </div>
+</section>
+
+<section class="cta section wrap" id="join" aria-labelledby="join-h">
+  <form id="join-form">
+    <h2 id="join-h">Try CashSync on your shop</h2>
+    <div class="line2">
+      <label class="sr-only" for="email">Your email</label>
+      <input id="email" name="email" type="email" placeholder="your email" required autocomplete="email">
+      <button type="submit">Join</button>
+    </div>
+    <p class="after" id="join-after">You get a test login and a sample chat file to try. Nothing is ever sent to your customers.</p>
+  </form>
+</section>
+
+</main>
+
+<footer class="foot wrap">
+  <div class="foot-line">
+    <span class="l">Chat-to-order for clothing sellers</span>
+    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#try">Try a message</a><a href="#questions">Questions</a></nav>
+    <span class="r"><span>© 2026 CashSync</span><a class="tlink" href="#questions">Privacy</a></span>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
