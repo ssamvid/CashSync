@@ -1,0 +1,10 @@
+{
+  "name": "cashsync-server",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
