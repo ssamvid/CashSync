@@ -34,6 +34,11 @@ const server = http.createServer((req, res) => {
             for (const msg of change.value?.messages ?? []) {
               console.log(`Message from ${msg.from}: ${msg.text?.body ?? `[${msg.type}]`}`);
             }
+            // Delivery updates for messages we send (sent, delivered, read, failed)
+            for (const st of change.value?.statuses ?? []) {
+              const why = st.errors?.map((e) => `${e.code} ${e.title}`).join(', ');
+              console.log(`Status for ${st.recipient_id}: ${st.status}${why ? ` (${why})` : ''}`);
+            }
           }
         }
       } catch {
