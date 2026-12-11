@@ -69,6 +69,7 @@ p { max-width: 62ch; text-wrap: pretty; }
 /* ---------- hero ---------- */
 .hero { min-height: min(100svh, 940px); padding-block: 28px var(--margin); display: grid; grid-template-rows: auto 1fr; row-gap: 28px; }
 .topline { display: flex; justify-content: space-between; align-items: center; }
+.top-links { display: flex; gap: 24px; }
 .mark { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; text-decoration: none; }
 .mark svg { width: 28px; height: 28px; }
 .hero-body { align-items: stretch; }
