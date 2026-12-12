@@ -31,7 +31,7 @@ export default function Settings() {
             <input className="switch" type="checkbox" defaultChecked />
           </label>
           <label className="switch-row">
-            <span>Channels<small>WhatsApp and Telegram connected</small></span>
+            <span>Channels<small>WhatsApp connected. Paste other chats in Add messages</small></span>
             <button className="btn ghost sm" type="button">Manage</button>
           </label>
         </section>

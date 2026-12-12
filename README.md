@@ -1,6 +1,6 @@
 # CashSync
 
-CashSync is my final year project. It is a web app for small online clothing shops in Nepal that sell through Telegram, WhatsApp and Facebook.
+CashSync is my final year project. It is a web app for small online clothing shops in Nepal that sell through WhatsApp and Facebook.
 
 A lot of these shops take orders in chat, usually in Romanised Nepali, and then copy them into a notebook or spreadsheet by hand. Orders get missed, stock goes wrong, and it is hard to keep track of cash on delivery payments.
 
@@ -34,13 +34,3 @@ CashSync-repo/
 ```
 
 The screens use sample data for now. MongoDB models and the Python analytics part come next.
-
-## Run it
-
-```
-npm install
-npm run dev
-```
-
-The app opens on http://localhost:5173 and the server runs on http://localhost:3000.
-Copy `server/.env.example` to `server/.env` first.

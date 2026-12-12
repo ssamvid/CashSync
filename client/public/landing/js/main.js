@@ -282,7 +282,7 @@ document.querySelectorAll('#outcome button').forEach(b => b.addEventListener('cl
     ['Does it understand Romanised Nepali?', 'Yes. It reads chats the way customers type them, Nepali and English mixed: “duita”, “kalo”, “pathaidinu”, “COD hai”. A word it cannot place is left for you to fill in, never guessed.'],
     ['What if it reads an order wrong?', 'Nothing changes until the order is approved. Any field CashSync is unsure of is marked, and you can correct every field before you approve.'],
     ['When does an order approve itself?', 'Only when you switch auto-approval on, only for customers who have ordered before, and only when every field was read with full confidence. Everything else waits for you.'],
-    ['Which chats can it read?', 'Any chat you paste in, and exported chat files you upload. Direct links to Messenger and Telegram are being built, so new messages can arrive by themselves.'],
+    ['Which chats can it read?', 'Any chat you paste in, and exported chat files you upload. A direct link to WhatsApp is being built, so new messages can arrive by themselves.'],
     ['Is it only for clothing?', 'It is built and tested for clothing first: sizes, colours, sets. Other kinds of products start from a template that you adjust.'],
     ['Can my staff use it?', 'Yes. The owner sees everything. Staff accounts can be limited to reading orders and marking deliveries.'],
     ['Does it reply to my customers?', 'No. CashSync reads chats and keeps your records. What you say to your customers stays with you.'],
