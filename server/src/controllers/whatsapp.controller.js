@@ -14,6 +14,13 @@ function receive(req, res) {
   res.sendStatus(200); // reply straight away so Meta does not send it again
 
   for (const entry of req.body?.entry ?? []) {
+    // Messenger messages sent to the shop's Facebook Page
+    for (const event of entry.messaging ?? []) {
+      if (event.message && !event.message.is_echo) {
+        console.log(`Messenger message from ${event.sender.id}: ${event.message.text ?? '[attachment]'}`);
+      }
+    }
+
     for (const change of entry.changes ?? []) {
       for (const msg of change.value?.messages ?? []) {
         console.log(`Message from ${msg.from}: ${msg.text?.body ?? `[${msg.type}]`}`);
