@@ -18,6 +18,8 @@ function receive(req, res) {
     for (const event of entry.messaging ?? []) {
       if (event.message && !event.message.is_echo) {
         console.log(`Messenger message from ${event.sender.id}: ${event.message.text ?? '[attachment]'}`);
+        replyOnMessenger(event.sender.id, 'Thank you! We got your message and will reply soon.')
+          .catch((err) => console.log(`Reply failed: ${err.message}`));
       }
     }
 
@@ -32,6 +34,20 @@ function receive(req, res) {
       }
     }
   }
+}
+
+// Sends a Messenger message from the shop's Page to a customer
+async function replyOnMessenger(customerId, text) {
+  const token = process.env.MESSENGER_PAGE_TOKEN;
+  if (!token) return console.log('No reply sent: add MESSENGER_PAGE_TOKEN to .env');
+
+  const res = await fetch('https://graph.facebook.com/v21.0/me/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+    body: JSON.stringify({ recipient: { id: customerId }, messaging_type: 'RESPONSE', message: { text } }),
+  });
+  const data = await res.json();
+  console.log(res.ok ? `Replied to ${customerId}` : `Reply failed: ${data.error?.message}`);
 }
 
 module.exports = { verify, receive };
