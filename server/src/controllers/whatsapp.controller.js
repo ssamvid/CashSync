@@ -1,4 +1,7 @@
 // Handles requests that Meta sends to the WhatsApp webhook.
+const Business = require('../models/business.model');
+const Customer = require('../models/customer.model');
+const Message = require('../models/message.model');
 
 // Meta calls this once when the webhook is saved in the dashboard
 function verify(req, res) {
@@ -18,8 +21,8 @@ function receive(req, res) {
     for (const event of entry.messaging ?? []) {
       if (event.message && !event.message.is_echo) {
         console.log(`Messenger message from ${event.sender.id}: ${event.message.text ?? '[attachment]'}`);
-        replyOnMessenger(event.sender.id, 'Namaste! Tapai ko order paayeu. Hami chhito reply garchhau 🙏')
-          .catch((err) => console.log(`Reply failed: ${err.message}`));
+        handleMessengerMessage(event)
+          .catch((err) => console.log(`Messenger message not handled: ${err.message}`));
       }
     }
 
@@ -34,6 +37,39 @@ function receive(req, res) {
       }
     }
   }
+}
+
+// Saves an incoming Messenger message for the right business, then replies (FR-13)
+async function handleMessengerMessage(event) {
+  const pageId = event.recipient.id;
+  const business = await Business.findOne({ 'channels.messengerPageId': pageId });
+  if (!business) return console.log(`No business linked to Page ${pageId}, message not saved`);
+
+  // Find the customer by their Messenger ID, or add them the first time they write
+  const customer = await Customer.findOneAndUpdate(
+    { business: business._id, channel: 'messenger', channelUserId: event.sender.id },
+    { $setOnInsert: { business: business._id } },
+    { upsert: true, returnDocument: 'after' },
+  );
+
+  try {
+    await Message.create({
+      business: business._id,
+      channel: 'messenger',
+      externalId: event.message.mid,
+      sender: event.sender.id,
+      customer: customer._id,
+      text: event.message.text ?? '',
+      receivedAt: event.timestamp ? new Date(event.timestamp) : undefined,
+    });
+  } catch (err) {
+    // Meta can send the same message again; it is saved and answered only once
+    if (err.code === 11000) return console.log(`Message ${event.message.mid} already saved, skipped`);
+    throw err;
+  }
+  console.log(`Message saved for ${business.name}`);
+
+  await replyOnMessenger(event.sender.id, 'Namaste! Tapai ko order paayeu. Hami chhito reply garchhau 🙏');
 }
 
 // Sends a Messenger message from the shop's Page to a customer
