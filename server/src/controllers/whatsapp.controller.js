@@ -18,7 +18,7 @@ function receive(req, res) {
     for (const event of entry.messaging ?? []) {
       if (event.message && !event.message.is_echo) {
         console.log(`Messenger message from ${event.sender.id}: ${event.message.text ?? '[attachment]'}`);
-        replyOnMessenger(event.sender.id, 'Thank you! We got your message and will reply soon.')
+        replyOnMessenger(event.sender.id, 'Namaste! Tapai ko order paayeu. Hami chhito reply garchhau 🙏')
           .catch((err) => console.log(`Reply failed: ${err.message}`));
       }
     }
