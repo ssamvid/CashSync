@@ -2,6 +2,9 @@
 const Business = require('../models/business.model');
 const Customer = require('../models/customer.model');
 const Message = require('../models/message.model');
+const Order = require('../models/order.model');
+const Product = require('../models/product.model');
+const { extractOrder } = require('../services/orderAssistant');
 
 // Meta calls this once when the webhook is saved in the dashboard
 function verify(req, res) {
@@ -52,8 +55,9 @@ async function handleMessengerMessage(event) {
     { upsert: true, returnDocument: 'after' },
   );
 
+  let message;
   try {
-    await Message.create({
+    message = await Message.create({
       business: business._id,
       channel: 'messenger',
       externalId: event.message.mid,
@@ -69,7 +73,31 @@ async function handleMessengerMessage(event) {
   }
   console.log(`Message saved for ${business.name}`);
 
-  await replyOnMessenger(event.sender.id, 'Namaste! Tapai ko order paayeu. Hami chhito reply garchhau 🙏');
+  // Read the order from the message and create a pending order for the business to confirm (FR-11, FR-13)
+  let reply = 'Namaste! Tapai ko message paayeu. Hami chhito reply garchhau 🙏';
+  try {
+    const products = await Product.find({ business: business._id });
+    const { items, issues } = extractOrder(message.text, products);
+    if (items.length > 0) {
+      const order = await Order.create({
+        business: business._id, customer: customer._id, items, issues, source: 'message', message: message._id,
+      });
+      message.order = order._id;
+      const list = items.map((i) => `${i.quantity ?? '?'} ${i.unit ?? ''} ${i.name}`.replace(/\s+/g, ' ')).join(', ');
+      reply = `Namaste! Tapai ko order paayeu: ${list}. Pasal le confirm garepachi khabar garchhau 🙏`;
+      console.log(`Pending order created: ${list}${issues.length ? ` (to check: ${issues.join('; ')})` : ''}`);
+    } else {
+      console.log('No order found in this message');
+    }
+    message.status = 'processed';
+  } catch (err) {
+    message.status = 'failed';
+    message.error = err.message;
+    console.log(`Order not created: ${err.message}`);
+  }
+  await message.save();
+
+  await replyOnMessenger(event.sender.id, reply);
 }
 
 // Sends a Messenger message from the shop's Page to a customer

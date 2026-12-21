@@ -6,7 +6,8 @@ const itemSchema = new Schema({
   product: { type: Schema.Types.ObjectId, ref: 'Product' },
   // The product name as it was written in the message
   name: { type: String, required: true, trim: true },
-  quantity: { type: Number, required: true, min: 1 },
+  // Empty when the message gave no quantity; the order is then flagged (FR-11)
+  quantity: { type: Number, min: 1 },
   unit: { type: String, trim: true },
 }, { _id: false });
 
@@ -21,6 +22,8 @@ const orderSchema = new Schema({
   status: { type: String, enum: ['pending', 'confirmed', 'rejected'], default: 'pending' },
   source: { type: String, enum: ['message', 'customer', 'manual'], required: true },
   message: { type: Schema.Types.ObjectId, ref: 'Message' },
+  // Incomplete or unrecognised details for the business to check (FR-11)
+  issues: [String],
   // A person confirms or rejects the order; it is never confirmed automatically (FR-07)
   decidedBy: { type: Schema.Types.ObjectId, ref: 'User' },
   decidedAt: Date,
