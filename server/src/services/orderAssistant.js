@@ -27,113 +27,100 @@ const UNIT_WORDS = {
 const SKIP_WORDS = new Set(['.', 'size', 'ko', 'ma', 'ra', 'and', 'chaiyo', 'chahiyo', 'deu', 'dinus',
   'pathaunus', 'pathau', 'please', 'plz', 'hajur', 'ni', 'la', 'want', 'need', 's', 'm', 'l', 'xl', 'xxl']);
 
-const DEVANAGARI_DIGITS = '०१२३४५६७८९';
+// A word matches a product name when it is at least this similar (allows spelling mistakes)
+const MATCH_THRESHOLD = 0.75;
 
-function tokenize(text) {
+// Step 1: split a message into lowercase words. Punctuation becomes "." so it can separate items.
+function toWords(text) {
   return text
     .toLowerCase()
-    .replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)))
+    .replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)) // Nepali digits: ३ -> 3
     .replace(/(\d+)([a-z]+)/g, '$1 $2') // "2ota" -> "2 ota"
-    .replace(/[,.!?;\n\u0964]+/g, ' . ') // punctuation is kept as a "." token that separates items
+    .replace(/[,.!?;\n।]+/g, ' . ')
     .split(/[^a-z0-9\u0900-\u097f.]+/)
     .filter(Boolean);
 }
 
-// Quantities are small whole numbers; longer numbers are phone numbers or prices
-function toQuantity(token) {
-  if (/^\d{1,3}$/.test(token)) return Number(token) || null;
-  return NUMBER_WORDS[token] ?? null;
+// A word as a quantity: "2" -> 2, "euta" -> 1. Longer numbers are phone numbers or prices, not quantities.
+function toQuantity(word) {
+  if (/^\d{1,3}$/.test(word)) return Number(word) || null;
+  return NUMBER_WORDS[word] ?? null;
 }
 
-// How alike two words are, from 0 to 1 (based on edit distance), so spelling variants still match
+// How alike two words are, from 0 (different) to 1 (same), using edit distance:
+// the fewest letters to add, remove or change to turn one word into the other
 function similarity(a, b) {
-  if (a === b) return 1;
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
     for (let j = 1; j <= b.length; j += 1) {
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const change = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + change);
     }
+    previous = current;
   }
-  return 1 - d[a.length][b.length] / Math.max(a.length, b.length);
+  return 1 - previous[b.length] / Math.max(a.length, b.length);
 }
 
-const MATCH_THRESHOLD = 0.75;
+// How well a product's name matches the message at position i (score 0 = no match), and how many words it uses
+function matchAt(words, i, product) {
+  const nameWords = toWords(product.name);
+  // Word by word: "jeans pant" matches "Jeans Pant"
+  const score = Math.min(...nameWords.map((w, k) => (words[i + k] ? similarity(w, words[i + k]) : 0)));
+  if (score >= MATCH_THRESHOLD) return { score, length: nameWords.length };
+  // Written as one word: "tshirt" matches "T-shirt"
+  const joined = similarity(nameWords.join(''), words[i]);
+  if (nameWords.length > 1 && joined >= MATCH_THRESHOLD) return { score: joined, length: 1 };
+  return { score: 0 };
+}
 
-// Finds where each catalogue product is mentioned: [{ product, start, end }]
-function findProducts(tokens, products) {
-  // Every possible match, with how close it is
-  const candidates = [];
-  for (const product of products) {
-    const words = tokenize(product.name);
-    const joined = words.join('');
-    for (let i = 0; i < tokens.length; i += 1) {
-      const window = tokens.slice(i, i + words.length);
-      if (window.length === words.length) {
-        const scores = words.map((w, k) => similarity(w, window[k]));
-        if (scores.every((s) => s >= MATCH_THRESHOLD)) {
-          const score = scores.reduce((a, b) => a + b, 0) / scores.length;
-          candidates.push({ product, start: i, end: i + words.length - 1, score, size: words.length });
-        }
-      }
-      // "tshirt" in a message should match "T-shirt" in the catalogue
-      if (words.length > 1) {
-        const score = similarity(joined, tokens[i]);
-        if (score >= MATCH_THRESHOLD) candidates.push({ product, start: i, end: i, score, size: words.length });
-      }
-    }
-  }
-
-  // Closest matches win, so "kurti" goes to Kurti and not Kurta, and "tshirt" to T-shirt and not Shirt.
-  // Each word belongs to one product, and each product is taken once.
-  candidates.sort((a, b) => b.score - a.score || b.size - a.size);
-  const taken = new Set();
+// Step 2: find the products in the message. At each word the closest product wins,
+// so "kurti" goes to Kurti and not Kurta. Each product is counted once.
+function findProducts(words, products) {
   const found = [];
-  for (const c of candidates) {
-    const positions = Array.from({ length: c.end - c.start + 1 }, (_, k) => c.start + k);
-    if (found.some((f) => f.product === c.product) || positions.some((p) => taken.has(p))) continue;
-    positions.forEach((p) => taken.add(p));
-    found.push(c);
+  for (let i = 0; i < words.length; i += 1) {
+    let best = { score: 0 };
+    for (const product of products) {
+      if (found.some((f) => f.product === product)) continue;
+      const match = matchAt(words, i, product);
+      if (match.score > best.score) best = { ...match, product };
+    }
+    if (best.product) {
+      found.push({ product: best.product, start: i, end: i + best.length - 1 });
+      i += best.length - 1; // skip the rest of a multi-word name
+    }
   }
-  return found.sort((a, b) => a.start - b.start);
+  return found;
 }
 
-// Looks for a quantity (and unit) near a product: first just before it, then just after
-function findQuantity(tokens, from, to, used) {
-  const look = (i) => {
-    if (i < 0 || i >= tokens.length || used.has(i)) return null;
-    const quantity = toQuantity(tokens[i]);
-    if (!quantity) return null;
-    const unitToken = tokens[i + 1];
-    return { index: i, quantity, unit: UNIT_WORDS[unitToken] };
+// Step 3: find a product's quantity: up to 3 words before it, then up to 3 words after.
+// It stops at punctuation, so in "jacket chaiyo, 1 topi" the 1 is not given to the jacket.
+function findQuantity(words, start, end, used) {
+  const search = (from, step) => {
+    for (let i = from, n = 0; n < 3 && i >= 0 && i < words.length && words[i] !== '.'; i += step, n += 1) {
+      const quantity = toQuantity(words[i]);
+      if (quantity && !used.has(i)) return { index: i, quantity, unit: UNIT_WORDS[words[i + 1]] };
+    }
+    return null;
   };
-  // The search stops at punctuation, so "jacket chaiyo, 1 topi" does not give the 1 to the jacket
-  for (let i = from - 1; i >= Math.max(0, from - 3) && tokens[i] !== '.'; i -= 1) {
-    const hit = look(i);
-    if (hit) return hit;
-  }
-  for (let i = to + 1; i <= Math.min(tokens.length - 1, to + 3) && tokens[i] !== '.'; i += 1) {
-    const hit = look(i);
-    if (hit) return hit;
-  }
-  return null;
+  return search(start - 1, -1) ?? search(end + 1, +1);
 }
 
 /**
- * Extracts order items from a message.
+ * Reads an order from a customer's message.
  * @param {string} text the customer's message
  * @param {Array<{_id, name, unit, active}>} products the business catalogue
  * @returns {{ items: Array<{product, name, quantity, unit}>, issues: string[] }}
  */
 function extractOrder(text, products) {
-  const tokens = tokenize(text);
-  const used = new Set(); // token positions already used for a product or quantity
+  const words = toWords(text);
+  const used = new Set(); // positions of words already used for a product or a quantity
   const items = [];
   const issues = [];
 
-  for (const { product, start, end } of findProducts(tokens, products)) {
+  for (const { product, start, end } of findProducts(words, products)) {
     for (let i = start; i <= end; i += 1) used.add(i);
-    const hit = findQuantity(tokens, start, end, used);
+    const hit = findQuantity(words, start, end, used);
     if (hit) {
       used.add(hit.index);
       if (hit.unit) used.add(hit.index + 1);
@@ -144,17 +131,15 @@ function extractOrder(text, products) {
     items.push({ product: product._id, name: product.name, quantity: hit?.quantity, unit: hit?.unit ?? product.unit });
   }
 
-  // A quantity that belongs to no catalogue product points to an unrecognised product
-  tokens.forEach((token, i) => {
-    const quantity = toQuantity(token);
+  // Step 4: a quantity left over means a product that is not in the catalogue, e.g. "1 kalo topi"
+  words.forEach((word, i) => {
+    const quantity = toQuantity(word);
     if (!quantity || used.has(i)) return;
-    let j = i + 1;
-    const unit = UNIT_WORDS[tokens[j]];
-    if (unit) j += 1;
+    const unit = UNIT_WORDS[words[i + 1]];
     const nameWords = [];
-    while (j < tokens.length && nameWords.length < 2 && !SKIP_WORDS.has(tokens[j]) && !toQuantity(tokens[j])) {
-      nameWords.push(tokens[j]);
-      j += 1;
+    for (let j = unit ? i + 2 : i + 1; nameWords.length < 2 && j < words.length; j += 1) {
+      if (SKIP_WORDS.has(words[j]) || toQuantity(words[j])) break;
+      nameWords.push(words[j]);
     }
     if (nameWords.length === 0) return;
     const name = nameWords.join(' ');
@@ -165,4 +150,4 @@ function extractOrder(text, products) {
   return { items, issues };
 }
 
-module.exports = { extractOrder, tokenize, similarity };
+module.exports = { extractOrder };
