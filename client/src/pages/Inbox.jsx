@@ -13,7 +13,7 @@ export default function Inbox() {
 
   return (
     <>
-      <PageHead title="Chat inbox" sub="Messages from WhatsApp and pasted chats, with what CashSync read from them">
+      <PageHead title="Chat inbox" sub="Messages from Messenger and pasted chats, with what CashSync read from them">
         <button className="btn ghost" type="button">Add messages</button>
       </PageHead>
 

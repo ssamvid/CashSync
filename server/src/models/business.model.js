@@ -7,7 +7,6 @@ const businessSchema = new Schema({
   channels: {
     messengerPageId: { type: String, unique: true, sparse: true },
     telegramBotId: { type: String, unique: true, sparse: true },
-    whatsappPhoneNumberId: { type: String, unique: true, sparse: true },
   },
   active: { type: Boolean, default: true },
 }, { timestamps: true });

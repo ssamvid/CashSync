@@ -1,4 +1,4 @@
-// Handles requests that Meta sends to the WhatsApp webhook.
+// Handles requests that Meta sends to the Messenger webhook.
 const Business = require('../models/business.model');
 const Customer = require('../models/customer.model');
 const Message = require('../models/message.model');
@@ -9,13 +9,13 @@ const { extractOrder } = require('../services/orderAssistant');
 // Meta calls this once when the webhook is saved in the dashboard
 function verify(req, res) {
   const ok = req.query['hub.mode'] === 'subscribe'
-    && req.query['hub.verify_token'] === process.env.WHATSAPP_VERIFY_TOKEN;
+    && req.query['hub.verify_token'] === process.env.MESSENGER_VERIFY_TOKEN;
   console.log(ok ? 'Webhook verified' : 'Webhook verification failed');
   if (!ok) return res.sendStatus(403);
   res.send(req.query['hub.challenge']);
 }
 
-// Meta calls this for every new message and delivery update
+// Meta calls this for every new message
 function receive(req, res) {
   res.sendStatus(200); // reply straight away so Meta does not send it again
 
@@ -26,17 +26,6 @@ function receive(req, res) {
         console.log(`Messenger message from ${event.sender.id}: ${event.message.text ?? '[attachment]'}`);
         handleMessengerMessage(event)
           .catch((err) => console.log(`Messenger message not handled: ${err.message}`));
-      }
-    }
-
-    for (const change of entry.changes ?? []) {
-      for (const msg of change.value?.messages ?? []) {
-        console.log(`Message from ${msg.from}: ${msg.text?.body ?? `[${msg.type}]`}`);
-      }
-      // Delivery updates for messages we send (sent, delivered, read, failed)
-      for (const st of change.value?.statuses ?? []) {
-        const why = st.errors?.map((e) => `${e.code} ${e.title}`).join(', ');
-        console.log(`Status for ${st.recipient_id}: ${st.status}${why ? ` (${why})` : ''}`);
       }
     }
   }

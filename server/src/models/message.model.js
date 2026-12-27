@@ -1,7 +1,7 @@
 const { Schema, model } = require('mongoose');
 
 // Supported messaging integrations (FR-13)
-const CHANNELS = ['telegram', 'whatsapp', 'messenger'];
+const CHANNELS = ['telegram', 'messenger'];
 
 // Every incoming customer message is recorded before order extraction (FR-13)
 const messageSchema = new Schema({
