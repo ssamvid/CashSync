@@ -15,6 +15,10 @@
       "description": "The Today screen"
     },
     {
+      "name": "Orders",
+      "description": "Deciding on orders"
+    },
+    {
       "name": "Messenger",
       "description": "Called by Meta, not by the app"
     },
@@ -217,6 +221,122 @@
           },
           "403": {
             "description": "The account has no business",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/{id}/approve": {
+      "post": {
+        "tags": [
+          "Orders"
+        ],
+        "summary": "Approve a pending order",
+        "description": "Confirms the order and takes its items out of the stock. Nothing changes when there is not enough stock.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "quantities": {
+                    "type": "object",
+                    "description": "Amounts for items the customer gave none for, by product ID",
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Approved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "confirmed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A quantity is missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the owner or staff can approve",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already decided, not in the products, or not enough stock",
             "content": {
               "application/json": {
                 "schema": {
@@ -443,7 +563,7 @@
           },
           "orders": {
             "type": "array",
-            "description": "The five newest pending orders",
+            "description": "The 20 newest pending orders",
             "items": {
               "type": "object",
               "properties": {
@@ -461,6 +581,11 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "product": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Empty when it is not on sale in the store"
+                      },
                       "name": {
                         "type": "string"
                       },
@@ -470,6 +595,10 @@
                       },
                       "unit": {
                         "type": "string"
+                      },
+                      "price": {
+                        "type": "number",
+                        "nullable": true
                       }
                     }
                   }
@@ -483,9 +612,9 @@
               }
             }
           },
-          "lowStock": {
+          "stock": {
             "type": "array",
-            "description": "Products with two or fewer left",
+            "description": "The six products with the least stock",
             "items": {
               "type": "object",
               "properties": {
@@ -497,7 +626,26 @@
                 },
                 "stock": {
                   "type": "number"
+                },
+                "low": {
+                  "type": "boolean",
+                  "description": "Two or fewer left"
                 }
+              }
+            }
+          },
+          "waitingValue": {
+            "type": "number",
+            "description": "Value of all pending orders"
+          },
+          "approvedToday": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer"
+              },
+              "value": {
+                "type": "number"
               }
             }
           }

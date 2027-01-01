@@ -1,58 +1,70 @@
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { PageHead, Stat, Pill } from '../components/ui.jsx';
+import { PageHead, Stat, rupees } from '../components/ui.jsx';
+import Count from '../components/Count.jsx';
+import OrderRow from '../components/OrderRow.jsx';
 import { api } from '../api.js';
 
 const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const REFRESH_MS = 15000;
 
 // "What needs me right now?" Real numbers for the signed-in shop
 export default function Today() {
   const { user } = useOutletContext();
   const [data, setData] = useState(null);
+  const [approved, setApproved] = useState([]); // approved on this visit; they stay in the list, marked
   const [error, setError] = useState('');
 
+  const load = () => api('/dashboard').then((d) => { setData(d); setError(''); });
+
+  // New Messenger orders show up by themselves
   useEffect(() => {
-    api('/dashboard').then(setData).catch((err) => setError(err.message));
+    load().catch((err) => setError(err.message));
+    const timer = setInterval(() => load().catch(() => {}), REFRESH_MS);
+    return () => clearInterval(timer);
   }, []);
 
   if (error) return <><PageHead title="Today" sub={today} /><p className="form-error" role="alert">{error}</p></>;
   if (!data) return <><PageHead title="Today" sub={today} /><p className="muted">Loading your shop…</p></>;
 
-  const { counts, orders, lowStock } = data;
+  const { counts, stock, approvedToday } = data;
+  const waiting = counts.ready + counts.needDetail;
+  const isApproved = (o) => approved.some((a) => a.id === o.id);
+  // Newest first. An approved order keeps its place
+  const rows = [...data.orders.filter((o) => !isApproved(o)), ...approved].sort((a, b) => (a.id < b.id ? 1 : -1));
+  const mostStock = Math.max(1, ...stock.map((p) => p.stock));
   const steps = [
     ['Register your shop', true],
     ['Add your products', counts.products > 0],
     ['Connect your Facebook Page', data.messengerConnected],
   ];
 
+  function onApproved(order) {
+    setApproved((list) => [...list, order]);
+    load().catch(() => {});
+  }
+
   return (
     <>
-      <PageHead title={`Namaste, ${user.name.split(' ')[0]}`} sub={today} />
+      <PageHead title={`Namaste, ${user.name.split(' ')[0]}`} sub={today}>
+        {data.messengerConnected && <span className="link-state"><i />Messenger connected</span>}
+      </PageHead>
 
       <div className="stats">
-        <Stat lead label="Ready to approve" value={counts.ready} note="Read from chat" />
-        <Stat label="Need a detail" value={counts.needDetail} note="Ask the customer" />
-        <Stat label="Customers" value={counts.customers} note="In your shop" />
-        <Stat label="Products" value={counts.products} note="On sale" />
+        <Stat lead label="Approved today" value={<Count value={approvedToday.value} format={rupees} />} note={`${approvedToday.count} ${approvedToday.count === 1 ? 'order' : 'orders'}`} />
+        <Stat label="Need a detail" value={<Count value={counts.needDetail} />} note="Check before you approve" />
+        <Stat label="Customers" value={<Count value={counts.customers} />} note="In your shop" />
+        <Stat label="Products" value={<Count value={counts.products} />} note="On sale" />
       </div>
 
       <div className="cols">
-        <section className="card">
-          <h2>Waiting for you</h2>
-          {orders.length === 0 && <p className="muted">No orders are waiting. New orders from Messenger will show here.</p>}
-          <ul className="queue">
-            {orders.map((o) => (
-              <li key={o.id}>
-                <blockquote className="bubble">{o.message || 'No message'}</blockquote>
-                <div className="q-order">
-                  <b>{o.customer}</b>
-                  <span className="muted">{o.items.map((i) => `${i.quantity ?? '?'} ${i.unit} ${i.name}`).join(', ')}</span>
-                  <span><Pill>{o.issues.length ? 'Needs detail' : 'To approve'}</Pill></span>
-                  {o.issues.length > 0 && <small className="muted">{o.issues.join('; ')}</small>}
-                </div>
-              </li>
-            ))}
-          </ul>
+        <section className="card orders">
+          <div className="orders-head">
+            <h2><b><Count value={waiting} /></b>{waiting === 1 ? 'order to approve' : 'orders to approve'}</h2>
+            <p>Waiting<strong><Count value={data.waitingValue} format={rupees} /></strong></p>
+          </div>
+          {rows.length === 0 && <p className="muted none">No orders are waiting. New orders from Messenger will show here.</p>}
+          <ul>{rows.map((o) => <OrderRow key={o.id} order={o} onApproved={onApproved} />)}</ul>
         </section>
 
         <div className="stack">
@@ -67,13 +79,13 @@ export default function Today() {
             </section>
           )}
           <section className="card">
-            <h2>Running low</h2>
-            {lowStock.length === 0 && <p className="muted">Nothing is running low.</p>}
-            <ul className="list">
-              {lowStock.map((p) => (
-                <li key={p.id}>
-                  <span>{p.name}</span>
-                  <span className={`size ${p.stock === 0 ? 'out' : 'low'}`}>{p.stock} left</span>
+            <h2>Lowest stock</h2>
+            {stock.length === 0 && <p className="muted">You have no products yet.</p>}
+            <ul className="levels">
+              {stock.map((p) => (
+                <li key={p.id} className={p.low ? 'is-low' : ''}>
+                  <div><span>{p.name}</span><span className={`size ${p.low ? 'low' : ''}`}><Count value={p.stock} /> left</span></div>
+                  <div className="track"><span style={{ width: `${(p.stock / mostStock) * 100}%` }} /></div>
                 </li>
               ))}
             </ul>

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/ui.jsx';
+import ReadingDemo from '../components/ReadingDemo.jsx';
 import { api } from '../api.js';
+import { curtain } from '../motion.js';
 
 // Sign in, or register a new shop when `register` is set
 export default function SignIn({ register = false }) {
@@ -17,7 +19,7 @@ export default function SignIn({ register = false }) {
       const body = Object.fromEntries(new FormData(e.currentTarget));
       await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body });
       sessionStorage.removeItem('joinEmail');
-      navigate('/');
+      await curtain(() => navigate('/'));
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -28,14 +30,8 @@ export default function SignIn({ register = false }) {
     <div className="signin">
       <section className="signin-art">
         <a className="mark" href="/landing/index.html"><Logo />CashSync</a>
-        <div className="signin-demo">
-          <blockquote className="bubble">bro yo kalo hoodie L size euta, Chabahil ma deliver garnu. esewa ma pay garchu</blockquote>
-          <div className="signin-read">
-            <b>Order #1052</b>
-            <span>Hoodie · Black · L · Chabahil · eSewa</span>
-          </div>
-        </div>
-        <p className="signin-line">Orders from chat, <em>read for you.</em></p>
+        <ReadingDemo />
+        <p className="signin-line">Orders from chat, read for you.</p>
       </section>
 
       <form className="signin-form" onSubmit={submit}>

@@ -7,17 +7,6 @@
   addEventListener('load', () => setTimeout(() => t.forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) e.classList.add('is-in'); }), 2500));
 })();
 
-/* hero approve */
-(() => {
-  const b = document.getElementById('hero-approve'), s = document.getElementById('hero-status');
-  b.addEventListener('click', () => {
-    const on = b.textContent === 'Approve';
-    b.textContent = on ? 'Approved' : 'Approve';
-    b.setAttribute('aria-pressed', on);
-    s.innerHTML = on ? 'Stock: Kurta set M <b>14 → 12</b>' : 'Includes Rs 100 delivery';
-  });
-})();
-
 /* outcome toggles and auto-approve switch */
 document.querySelectorAll('#outcome button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
 (() => {

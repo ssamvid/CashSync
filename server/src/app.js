@@ -6,6 +6,7 @@ const authRoutes = require('./routes/auth.routes');
 const dashboardRoutes = require('./routes/dashboard.routes');
 const healthRoutes = require('./routes/health.routes');
 const messengerRoutes = require('./routes/messenger.routes');
+const orderRoutes = require('./routes/order.routes');
 
 const app = express();
 
@@ -14,6 +15,7 @@ app.use('/webhook', messengerRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/orders', orderRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(apiDoc));
 
 // Sends errors as JSON without showing server details

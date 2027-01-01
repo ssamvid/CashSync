@@ -7,8 +7,17 @@
 <meta name="description" content="CashSync reads customer chats in Romanised Nepali or English, fills in each order and updates stock when you approve.">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/enhance.css">
 </head>
 <body>
+
+<div class="follow wrap">
+  <a class="mark" href="#top" aria-label="CashSync, back to top"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#1a1a1a"/><path d="M7 10.5h9.5a3.5 3.5 0 0 1 0 7H11" fill="none" stroke="#ff6b4a" stroke-width="3" stroke-linecap="round"/><circle cx="8.5" cy="17.5" r="1.9" fill="#ff6b4a"/></svg>CashSync</a>
+  <a class="tlink" href="#how">How it works</a>
+  <a class="tlink" href="#try">Try a message</a>
+  <a class="tlink" href="/signin">Sign in</a>
+  <a class="button" href="/register">Register your shop</a>
+</div>
 
 <header class="hero wrap">
   <div class="topline">
@@ -40,29 +49,10 @@
       </dl>
     </div>
 
-    <div class="stage" aria-label="Example: a customer message and the order CashSync filled in">
-      <div class="win" data-ui id="hero-order">
-        <div class="win-head"><strong>New message</strong><span>Messenger · 2:14 pm</span></div>
-        <div class="chat seq">
-          <div class="who" style="--d:0"><span class="avatar">SG</span>Sita Gurung</div>
-          <p class="bubble" style="--d:150">dai yo maroon kurta set ko M size 2 ta chahiyo, Baneshwor ma pathaidinu na. COD hai. 9812345670</p>
-        </div>
-        <div class="order">
-          <div class="order-title seq"><b style="--d:600">Order #1043, read by CashSync</b><span class="pill warn" style="--d:1500">1 to check</span></div>
-          <dl class="fields seq">
-            <dt style="--d:700">Product</dt><dd style="--d:700">Kurta set, maroon</dd>
-            <dt style="--d:820">Size</dt><dd style="--d:820">M</dd>
-            <dt style="--d:940">Quantity</dt><dd style="--d:940" class="num">2 × Rs 2,450</dd>
-            <dt style="--d:1060">Deliver to</dt><dd style="--d:1060">Baneshwor, Kathmandu <span class="check">Ask for a landmark</span></dd>
-            <dt style="--d:1180">Payment</dt><dd style="--d:1180">Cash on delivery</dd>
-            <dt style="--d:1300">Phone</dt><dd style="--d:1300" class="num">981 234 5670</dd>
-          </dl>
-        </div>
-        <div class="order-foot">
-          <div><div class="total num" id="hero-total">Rs 5,000</div><div class="result-line" id="hero-status">Includes Rs 100 delivery</div></div>
-          <div style="display:flex;gap:8px"><button class="ui-btn" type="button">Edit</button><button class="ui-btn primary" type="button" id="hero-approve">Approve</button></div>
-        </div>
-      </div>
+    <div class="stage" role="group" aria-label="Example: a customer message and the order CashSync reads from it">
+      <div class="say-top"><b id="say-who"></b><button class="tlink" type="button" id="say-next">Show another</button></div>
+      <p class="say" id="say"></p>
+      <div class="slip" id="slip"><div><b></b><span></span></div><strong class="nums"></strong></div>
     </div>
   </div>
 </header>
@@ -372,5 +362,6 @@
 </footer>
 
 <script src="js/main.js"></script>
+<script src="js/enhance.js"></script>
 </body>
 </html>

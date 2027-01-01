@@ -23,6 +23,7 @@ export default function AppLayout() {
   const inMore = NAV.some((n) => !n.short && n.to === pathname);
   const [user, setUser] = useState(null);
   const [error, setError] = useState('');
+  const [hover, setHover] = useState(null); // where the highlight sits in the menu
 
   // Visitors who are not signed in go to the landing page, or to sign in if they opened an inner screen
   useEffect(() => {
@@ -55,7 +56,13 @@ export default function AppLayout() {
           <small>Shop</small>
           <b>{shopName}</b>
         </div>
-        <nav className="side-nav" aria-label="Main">
+        <nav
+          className="side-nav"
+          aria-label="Main"
+          onMouseOver={(e) => { const a = e.target.closest('a'); if (a) setHover(a.offsetTop); }}
+          onMouseLeave={() => setHover(null)}
+        >
+          <span className="glide" style={hover === null ? undefined : { transform: `translateY(${hover}px)`, opacity: 1 }} />
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className="nav-i">
               {n.label}

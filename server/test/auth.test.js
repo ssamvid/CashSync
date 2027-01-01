@@ -110,11 +110,11 @@ test('the dashboard needs a sign-in and shows only the user\'s own store', async
   const own = (await call('GET', '/api/dashboard', { cookie: a.cookie })).data;
   assert.deepEqual(own.counts, { ready: 1, needDetail: 1, customers: 0, products: 1 });
   assert.equal(own.orders.length, 2);
-  assert.equal(own.lowStock[0].name, 'Kurta');
+  assert.deepEqual([own.stock[0].name, own.stock[0].low], ['Kurta', true]);
 
   const other = (await call('GET', '/api/dashboard', { cookie: b.cookie })).data;
   assert.deepEqual(other.counts, { ready: 0, needDetail: 0, customers: 0, products: 0 });
-  assert.equal(other.orders.length + other.lowStock.length, 0);
+  assert.equal(other.orders.length + other.stock.length, 0);
 });
 
 test('bad JSON gets a short error, and every documented address exists', async () => {

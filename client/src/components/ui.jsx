@@ -1,5 +1,7 @@
 // Small pieces shared by every screen.
 
+export const rupees = (n) => `Rs ${n.toLocaleString('en-IN')}`;
+
 export function Logo() {
   return (
     <svg viewBox="0 0 28 28" aria-hidden="true">
