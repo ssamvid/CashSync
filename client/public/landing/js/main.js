@@ -306,9 +306,9 @@ document.querySelectorAll('#outcome button').forEach(b => b.addEventListener('cl
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } })); btns.forEach(([b]) => io.observe(b)); } else btns.forEach(([b]) => b.classList.add('is-in'));
 })();
 
-/* join: open an email with the address filled in */
+/* join: carry the email over to the register page (kept out of the web address) */
 document.getElementById('join-form').addEventListener('submit', e => {
   e.preventDefault();
-  const v = document.getElementById('email').value;
-  document.getElementById('join-after').textContent = 'Sign-up is not connected yet. Write to hello@cashsync.app from ' + v + ' with your shop’s name and we will add you.';
+  sessionStorage.setItem('joinEmail', document.getElementById('email').value);
+  location.href = '/register';
 });

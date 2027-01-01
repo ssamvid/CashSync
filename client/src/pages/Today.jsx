@@ -1,75 +1,82 @@
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { PageHead, Stat, Pill } from '../components/ui.jsx';
-import { shop, orders, parcels, weekSales, rs, lowSizes } from '../data/sample.js';
+import { api } from '../api.js';
 
-// "What needs me right now?"
+const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+// "What needs me right now?" Real numbers for the signed-in shop
 export default function Today() {
-  const waiting = orders.filter((o) => o.state === 'To approve' || o.state === 'Needs detail');
-  const ready = waiting.filter((o) => o.state === 'To approve').length;
-  const out = parcels.filter((p) => p.state === 'Out' || p.state === 'Late');
-  const late = out.filter((p) => p.state === 'Late').length;
-  const low = lowSizes();
-  const max = Math.max(...weekSales.map((d) => d.amount));
-  const weekTotal = weekSales.reduce((sum, d) => sum + d.amount, 0);
+  const { user } = useOutletContext();
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api('/dashboard').then(setData).catch((err) => setError(err.message));
+  }, []);
+
+  if (error) return <><PageHead title="Today" sub={today} /><p className="form-error" role="alert">{error}</p></>;
+  if (!data) return <><PageHead title="Today" sub={today} /><p className="muted">Loading your shop…</p></>;
+
+  const { counts, orders, lowStock } = data;
+  const steps = [
+    ['Register your shop', true],
+    ['Add your products', counts.products > 0],
+    ['Connect your Facebook Page', data.messengerConnected],
+  ];
 
   return (
     <>
-      <PageHead title="Today" sub={shop.today}>
-        <Link className="btn ghost" to="/inbox">Open chat inbox</Link>
-      </PageHead>
+      <PageHead title={`Namaste, ${user.name.split(' ')[0]}`} sub={today} />
 
       <div className="stats">
-        <Stat lead label="Today's sales" value={rs(20650)} note="7 orders" />
-        <Stat label="Ready to approve" value={ready} note="Read from chat" />
-        <Stat label="Need a detail" value={waiting.length - ready} note="Ask the customer" />
-        <Stat label="Parcels out" value={out.length} note={`${late} running late`} />
+        <Stat lead label="Ready to approve" value={counts.ready} note="Read from chat" />
+        <Stat label="Need a detail" value={counts.needDetail} note="Ask the customer" />
+        <Stat label="Customers" value={counts.customers} note="In your shop" />
+        <Stat label="Products" value={counts.products} note="On sale" />
       </div>
 
       <div className="cols">
         <section className="card">
           <h2>Waiting for you</h2>
+          {orders.length === 0 && <p className="muted">No orders are waiting. New orders from Messenger will show here.</p>}
           <ul className="queue">
-            {waiting.map((o) => (
+            {orders.map((o) => (
               <li key={o.id}>
-                <blockquote className="bubble">{o.message}</blockquote>
+                <blockquote className="bubble">{o.message || 'No message'}</blockquote>
                 <div className="q-order">
-                  <b>#{o.id} · {o.customer}</b>
-                  <span className="muted">{o.items} · {o.place} · {o.payment}</span>
-                  <span><Pill>{o.state}</Pill>{o.missing && <small className="muted"> Missing {o.missing}</small>}</span>
+                  <b>{o.customer}</b>
+                  <span className="muted">{o.items.map((i) => `${i.quantity ?? '?'} ${i.unit} ${i.name}`).join(', ')}</span>
+                  <span><Pill>{o.issues.length ? 'Needs detail' : 'To approve'}</Pill></span>
+                  {o.issues.length > 0 && <small className="muted">{o.issues.join('; ')}</small>}
                 </div>
-                {o.missing
-                  ? <button className="btn ghost" type="button">Ask for {o.missing}</button>
-                  : <button className="btn" type="button">Approve</button>}
               </li>
             ))}
           </ul>
         </section>
 
         <div className="stack">
+          {steps.some(([, done]) => !done) && (
+            <section className="card">
+              <h2>Set up your shop</h2>
+              <ul className="list">
+                {steps.map(([label, done]) => (
+                  <li key={label}><span>{label}</span><span className="muted nowrap">{done ? '✓ Done' : 'Not yet'}</span></li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="card">
             <h2>Running low</h2>
+            {lowStock.length === 0 && <p className="muted">Nothing is running low.</p>}
             <ul className="list">
-              {low.slice(0, 6).map((p) => (
-                <li key={`${p.id}${p.size}`}>
-                  <span>{p.name} <span className="muted">· {p.colour}</span></span>
-                  <span className={`size ${p.left === 0 ? 'out' : 'low'}`}>{p.size}: {p.left}</span>
+              {lowStock.map((p) => (
+                <li key={p.id}>
+                  <span>{p.name}</span>
+                  <span className={`size ${p.stock === 0 ? 'out' : 'low'}`}>{p.stock} left</span>
                 </li>
               ))}
             </ul>
-            <Link className="tlink small more" to="/stock">All {low.length} sizes in Products & stock</Link>
-          </section>
-
-          <section className="card">
-            <h2>Sales this week</h2>
-            <p className="big-num">{rs(weekTotal)}</p>
-            <div className="bars" role="img" aria-label="Daily sales for the last seven days">
-              {weekSales.map((d, i) => (
-                <div key={d.day} className={i === weekSales.length - 1 ? 'bar today' : 'bar'} title={rs(d.amount)}>
-                  <span style={{ height: `${(d.amount / max) * 100}%` }} />
-                  <small>{d.day}</small>
-                </div>
-              ))}
-            </div>
           </section>
         </div>
       </div>

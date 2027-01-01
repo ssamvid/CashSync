@@ -18,7 +18,8 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
-        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signin" element={<SignIn key="signin" />} />
+        <Route path="/register" element={<SignIn key="register" register />} />
         <Route element={<AppLayout />}>
           <Route index element={<Today />} />
           <Route path="inbox" element={<Inbox />} />

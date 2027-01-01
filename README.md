@@ -24,13 +24,29 @@ CashSync-repo/
 │       ├── pages/        one file per screen
 │       ├── components/   app layout and shared pieces
 │       ├── data/         sample data until the API is ready
+│       ├── api.js        calls the server
 │       └── styles/
 └── server/               Node.js + Express API
+    ├── openapi.json      Swagger API document
     └── src/
-        ├── models/       MODEL: MongoDB schemas (next step)
+        ├── models/       MODEL: MongoDB schemas
         ├── controllers/  CONTROLLER: what each URL does
         ├── routes/       which URL goes to which controller
+        ├── middleware/   checks that the user is signed in
+        ├── services/     order reading, passwords and sessions
+        ├── app.js        puts the routes together
         └── server.js     starts the server
 ```
 
-The screens use sample data for now. MongoDB models and the Python analytics part come next.
+Shops can register, sign in and see their own Today screen. The other screens still use sample data, and the Python analytics part comes later.
+
+## Run it
+
+1. Copy `server/.env.example` to `server/.env`.
+2. Run `npm install`, then `docker compose up -d` to start MongoDB.
+3. Run `npm run dev`.
+
+- App: http://localhost:5173
+- API document (Swagger): http://localhost:3000/api-docs
+
+Run the tests with `npm test -w server`.
