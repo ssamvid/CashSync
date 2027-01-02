@@ -33,12 +33,12 @@ CashSync-repo/
         ├── controllers/  CONTROLLER: what each URL does
         ├── routes/       which URL goes to which controller
         ├── middleware/   checks that the user is signed in
-        ├── services/     order reading, passwords and sessions
+        ├── services/     order reading, order approval, passwords and sessions
         ├── app.js        puts the routes together
         └── server.js     starts the server
 ```
 
-Shops can register, sign in and see their own Today screen. The other screens still use sample data, and the Python analytics part comes later.
+Shops can register, sign in and see their own Today screen. Owners can approve orders on the Today screen, which updates the stock. The other screens still use sample data, and the Python analytics part comes later.
 
 ## Run it
 
